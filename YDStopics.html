@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YDS Topic Master Archive</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        /* Smooth scrolling */
+        html { scroll-behavior: smooth; }
+
+        /* Animations */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .animate-pop { animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        @keyframes spin-icon {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .spinning { animation: spin-icon 1s linear infinite; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-3">
+                    <div class="bg-indigo-600 text-white p-2 rounded-lg">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 4.168 6.253v13C4.168 19.977 5.754 20.5 7.5 20.5S10.832 19.977 12 19.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 3.332 1.253v13C19.832 19.977 18.247 20.5 16.5 20.5c-1.746 0-3.332-.477-3.332-1.253"></path></svg>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-xl text-slate-900 tracking-tight">YDS Topic Master</h1>
+                        <p class="text-xs text-slate-500 hidden sm:block">Complete Exam Archive (2013-2021+)</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <span id="topic-count-badge" class="bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full text-sm font-semibold border border-indigo-100">
+                        Loading...
+                    </span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-10">
+
+        <!-- 1. Randomizer Section -->
+        <section class="bg-gradient-to-br from-indigo-600 to-violet-700 rounded-3xl shadow-xl overflow-hidden text-white relative">
+            <!-- Decorative circles -->
+            <div class="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 rounded-full bg-white opacity-5"></div>
+            <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-white opacity-5"></div>
+
+            <div class="relative z-10 p-8 md:p-12 flex flex-col items-center text-center space-y-8">
+                
+                <div class="space-y-2">
+                    <h2 class="text-indigo-100 font-medium uppercase tracking-wider text-sm">Exam Simulation Mode</h2>
+                    <h3 class="text-3xl md:text-5xl font-extrabold tracking-tight leading-tight" id="hero-title">
+                        Ready to practice?
+                    </h3>
+                </div>
+
+                <!-- Dynamic Topic Card -->
+                <div id="hero-card" class="bg-white/10 backdrop-blur-md border border-white/20 p-6 rounded-2xl w-full max-w-2xl min-h-[160px] flex flex-col justify-center items-center transition-all duration-300">
+                    <p class="text-indigo-100 italic">Click the button below to generate a random topic.</p>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex flex-col sm:flex-row gap-4 w-full justify-center">
+                    <button id="spin-btn" class="bg-white text-indigo-700 hover:bg-indigo-50 active:scale-95 transition-all px-8 py-4 rounded-xl font-bold text-lg shadow-lg flex items-center justify-center gap-2 min-w-[200px]">
+                        <svg id="spin-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        Get Random Topic
+                    </button>
+                    <button id="copy-btn" class="hidden bg-indigo-800/50 hover:bg-indigo-800 text-white px-6 py-4 rounded-xl font-semibold backdrop-blur-sm border border-indigo-400/30 transition-all flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                        Copy Topic
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Database Section -->
+        <section class="space-y-6">
+            <div class="flex flex-col md:flex-row justify-between items-end md:items-center gap-4 border-b border-slate-200 pb-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900">Topic Database</h2>
+                    <p class="text-sm text-slate-500">Filter and search through the complete history.</p>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+                    <!-- Search -->
+                    <div class="relative w-full sm:w-64">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                        </div>
+                        <input type="text" id="search-input" class="block w-full pl-10 pr-3 py-2 border border-slate-200 rounded-lg leading-5 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition-shadow shadow-sm" placeholder="Search (e.g., 'Health', 'Space')...">
+                    </div>
+                    
+                    <!-- Filter -->
+                    <select id="year-filter" class="block w-full sm:w-48 pl-3 pr-10 py-2 text-base border-slate-200 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-lg shadow-sm">
+                        <option value="All">All Years</option>
+                        <!-- Options filled by JS -->
+                    </select>
+                </div>
+            </div>
+
+            <!-- Grid -->
+            <div id="grid-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Cards filled by JS -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden text-center py-20 bg-white rounded-2xl border-2 border-dashed border-slate-200">
+                <svg class="mx-auto h-12 w-12 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <h3 class="mt-2 text-sm font-medium text-slate-900">No topics found</h3>
+                <p class="mt-1 text-sm text-slate-500">Try adjusting your search or filter.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 mt-12 py-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-slate-400 text-sm">
+            Generated by Gemini | Data sourced from "YDS çıkmış soru konuları.docx"
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        /**
+         * FULL DATASET
+         * Sourced from the user's "YDS çıkmış soru konuları.docx"
+         */
+        const RAW_DATA = [
+            {
+                year: "2021-1", 
+                topics: [
+                    "Parachuting and extreme sports costs", "Food allergy prevalence", "Thermodynamics of lakes", "Plastic pollution growth", "Computer literacy", "Video production challenges", "Sleep duration and mortality risk", "Cold War security concerns", "Ancient Egyptian prosthetics", "Anorexia nervosa", "Renewable energy sources", "Beneficial vs. toxic fungi", "Agriculture and the rise of cities", "Internet safety for children", "Dinosaur evolution and spread", "Scholarly publishing (Books vs. Journals)", "French Revolution and modernity", "Martin Scorsese's Goodfellas", "Student motivation in learning", "Chronic stress and health issues", "Subliminal advertising", "Psychological effects of sports injuries", "Decline of ancient Egyptian medicine", "Experiencing architecture", "Characteristics of limes", "Consumer behavior and innovation", "Irish culture vs. globalization", "Esperanto language", "African literature and oral traditions", "Obesity and Alzheimer's risk", "Vegetables and health benefits", "European automobile industry history", "Brain computation and neurons", "Bacterial response to antibiotics", "Animal language and thought debates", "Business risk types and management", "Neanderthal hand dexterity", "Aviation vs. car safety statistics", "Memory strengthening research", "Coin collecting hobby", "Natural catastrophes and policy", "Spring allergies and diet", "Antibiotic resistance and medical policy", "Defining \"cultured\" people", "Adolescence and family conflict", "Zoos and animal captivity ethics", "Infant language development", "Individual vs. collective neuron function", "Sleep and dreams", "Infant emotional cues", "Genetic engineering in food", "Orthorexia nervosa", "Public speaking anxiety", "Whale sharks", "Muscle fiber types", "Aztec and Toltec history", "Crocodile evolution", "Career advancement strategies", "North Pole ownership controversy", "Urban climate characteristics", "Koala population decline", "Neurological disorders (Aphasia and Dyslexia)", "Chemical reactions in cooking meat", "Mediterranean diet and heart health", "Visual acuity differences", "Trying exotic foods", "Happiness and freedom", "Anesthesia preferences", "Social media norms", "Sociology of gossip", "Weight loss in diabetes", "Video game updates (Street Fighter)", "Online data leaks", "Elvis Presley's musical impact", "Psychology of healthy eating (Willpower)", "Global warming skepticism", "Psychological flexibility", "Lead poisoning hazards", "Green technology and global welfare", "Student loan programmes", "Traditional Chinese vs. Western medicine", "Sanitary landfills", "Health issues of flat-faced dogs", "History of caffeine isolation", "Social phobia", "Ötzi the Iceman", "History of salt usage", "Definition of objectivity", "Creativity and openness to experience", "Nature of adoption", "Lung health and pollutants", "Azerbaijan's economic transformation", "Deconstruction theory (Jacques Derrida)", "Ocean acidification and climate change", "Cognitive benefits of music and language learning", "Pharmaceutical pollution in waterways", "Backpacking food choices", "Ecological impact of human extinction", "Etymology of Budapest", "Oysters and coastal protection", "Dengue Fever prevention", "King Solomon and Queen of Sheba", "Aging and immune system function", "Tarsiers (Primate biology)", "Urbanization and health disparities", "Amazon women warriors (Mythology)", "Toxic workplace behaviour", "History of misinformation", "Adaptive Business Intelligence (ABI)", "Internet commercial transactions", "Live vs. virtual music experiences", "Bilingualism and the brain", "Moon exploration missions", "Gravitational waves discovery"
+                ]
+            },
+            {
+                year: "2020",
+                topics: [
+                    "Ancient Greek philosophy and the natural world", "Space debris collision risks", "Newspaper industry trends", "Human genetic diversity", "Bio-inspired construction materials (Artificial neurons)", "Cyberchondria", "Cognitive benefits of music and language learning", "The Dark Ages in Europe", "Prehistoric cave paintings", "Biofluorescence in frogs", "Orbital mechanics", "Renewable energy vs. fossil fuels", "Dog psychology (Theory of Mind)", "Aggression prevention programs", "Ammonia on Pluto", "Water evaporation and solar energy", "Rise of ancient civilizations (Nile and Mesopotamia)", "Water pollution and environmental hazards", "Cultural authenticity in tourism", "Archaeological record-keeping", "Psychology of material possessions", "Girl culture and media studies", "Bacterial behavior (Quorum sensing)", "Biological life in outer space", "Benefits of aerobic exercise", "Global food shortages", "Health consequences of eating disorders", "Gender differentiation in children", "Volcanic activity and mythology", "Enterprise Artificial Intelligence", "Leadership challenges", "Koala ecology and diet", "Dinosaur extinction events", "Adolescence age definition", "Psychology of shyness", "Slavery in Latin America and Brazil's rubber boom", "Food preservation history and science", "Lie detector validity and mechanics", "Creative writing and reading habits", "Citizen Science movement", "Film criticism (Length vs. plot)", "Time management for fitness", "Exercise-mimicking drugs", "Tonsillectomy controversy", "Freezing point of saline water", "Counterfactual (\"What-if\") thinking", "Analysis procedure assessment", "Assistive technology for the elderly", "Austronesian languages classification", "Egocentric bias and empathy", "Human evolutionary psychology", "Chronotypes and sleep patterns", "Richard Wagner's operas", "Aztec civilization and Spanish conquest", "Gene therapy for hearing loss", "Mental health in the elderly", "Insomnia management techniques"
+                ]
+            },
+            {
+                year: "2019-1",
+                topics: [
+                    "Mammalian metabolic processes", "Social media and fake news", "Hemispheric brain lateralization in language", "Foundations of international law", "Sunlight and serotonin", "Parkinson's disease neurobiology", "Ecotourism development", "Radio entertainment history", "Human ingenuity and physical limitations", "Global spread of the English language", "Definition of weather", "Renaissance art evolution", "Asteroid theory of dinosaur extinction", "Psychometrics and Anne Anastasi", "Music and subcultural identities", "Genetically modified seeds", "Polio vaccine history (Jonas Salk)", "Snake mythology and biology", "Blue light exposure from digital devices", "History of air conditioning (Willis Carrier)", "Native Americans and European settlers", "Creativity vs. intelligence", "Fortune-telling across cultures", "Foodborne illness and safety", "Learning disabilities treatments", "Intergenerational cultural transmission", "Hydroelectricity environmental impact", "Group interdependence", "Morse code history", "Wright brothers and aviation", "Individual learning styles", "Gene therapy vs. gene editing", "Health literacy definition", "Circadian rhythms (Internal clock)", "Facial profiling and evolutionary psychology", "Consumer psychology (Needs vs. Desires)", "Plant adaptation to darkness (Etiolation)", "Pierce's disease and vineyard pathology", "Centenarian athletic performance", "Neuroplasticity", "Career decision making", "Stress management strategies", "Modern parenting styles", "Whale communication and shipping noise", "Lightning sensors and fire control", "Birthday cake tradition history", "Petroleum and kerosene history", "Biological aging process", "Superstitions in modern society", "Braille writing system", "Gothic architecture", "African dinosaur fossils", "Greek science history", "Magna Carta", "Coral reef threats", "Allergy mechanics", "Age of Discovery and colonialism"
+                ]
+            },
+            {
+                year: "2019-2",
+                topics: [
+                    "Gender differences in the human brain (Mosaic brain theory)", "Animal experimentation in medicine", "Relationship between smell and taste", "Ocean mapping challenges", "Autism and emotional recognition", "Human knowledge accumulation", "Blood-brain barrier and cancer treatment", "Martian atmosphere and liquid water", "Fukushima nuclear disaster", "17th-century religious literature", "Etymology of the word \"adolescence\"", "Immigration to North American colonies", "History of magnetism and the compass", "Origin of water on Earth", "Personality in psychology", "Geopolitical significance of the Bosphorus", "Shark attacks in Australia", "Evolution and social function of clothing", "Dakota tribes and settlers", "Cancer information overload", "Punishment in child-rearing", "Archaeological analysis of animal remains", "Grief in animals", "Brain lateralization of language", "Definition of a \"Renaissance man\"", "Peer pressure among adolescents", "Bone health in women", "Fast food industry and health", "Alternative medicine popularity", "Forensic investigation records", "Cross-cultural bullying prevalence", "High-fat diet and sleep quality", "Anorexia nervosa definition", "Origins of the first cities", "History of eyeglasses invention", "Arctic ice melt and climate policy", "Antibiotic resistance crisis", "Child labour during the Industrial Revolution", "Alternative biochemistries for extraterrestrial life", "Merit-based pay systems", "Autumn leaves and sunlight reduction", "Importance of eye examinations", "Lighthouse automation", "Psychology of weight loss", "Drone racing technology", "Invention of television", "Aristotelian logic vs. 19th-century logic", "Integrated treatment for eating disorders", "1950s car engine design vs. fuel economy", "First language acquisition in children", "Wilhelm Röntgen and X-rays", "Alternative plant-based milks", "Uncertainty in archaeological dating", "Earth-like exoplanets", "Herbal medicine and modern research", "Electrical conductivity of water", "Grammar book usage by students and teachers", "Ancient vs. Modern Olympic Games"
+                ]
+            },
+            {
+                year: "2019-3 & Study Bank",
+                topics: [
+                    "Surface water on Mars", "Threats to the Sumatran tiger", "Chinese number symbolism (Yin and Yang)", "Cook Islands handicrafts", "Travels of Evliya Çelebi", "Cultural assimilation", "Arctic ice melt", "Lycian burial customs", "Newtonian physics", "Common European Framework of Reference for Languages (CEFR)", "Junk food advertising and children", "Aging and metabolism", "Feminism in British culture", "History of croquet", "Farm management and climate change", "Silk Road and infectious diseases", "Young blood transfusion and aging", "Tunnel evacuation safety (Gotthard Base Tunnel)", "Internet celebrity and beauty standards", "Ancient Egyptian geography", "Housing affordability crisis in the US", "Technology in education", "Homeopathy history", "Body fat and car crash injuries", "Obsessive-compulsive disorder (OCD)", "Economic decline of Alsace", "Roman baths", "Ottoman foreign policy (Tanzimat era)", "Chocolate and skin aging", "Cloning (Dolly the sheep)", "Etymology of the word “meat”", "Salt consumption and cardiovascular health", "Mental shortcuts (Heuristics)", "Pigeons detecting cancer on mammograms", "Hand-eye coordination development in children", "Psychology of dreams (Lucid dreaming)", "Dairy processing equipment hygiene", "Ancient human interbreeding (Neanderthal/Denisovan)", "Flu vs. Cold symptoms", "Summer school registration", "Fossilised dinosaur footprints", "History of darts", "Cybersecurity and software", "Laughter and pain tolerance", "Juvenile animal behaviour", "Mobile phone photography habits", "Saffron side effects", "Refugee crisis management", "History of libraries", "Science fiction literature", "Parental leave policies", "Space tourism", "Artificial Intelligence ethics", "Plastic surgery trends", "Coffee production and fair trade", "Urban planning and green spaces", "Minimalism lifestyle", "Cognitive dissonance", "Antibiotic resistance", "Deep sea exploration", "Renewable energy storage", "Social media addiction", "The placebo effect", "Vertical farming", "Endangered languages", "Fast fashion environmental impact", "Quantum computing basics", "The gig economy", "Mindfulness meditation", "Autonomous vehicles", "Gene editing ethics (CRISPR)", "Cryptocurrency regulation", "Telemedicine growth", "Biodiversity loss", "Smart cities", "Universal Basic Income (UBI)", "Vaccine hesitancy", "Microplastics in oceans", "Digital nomad lifestyle", "Influencer marketing", "3D printing in medicine", "Cyberbullying", "Space debris", "Carbon capture technology", "Gender pay gap", "Subscription economy", "Esports industry", "Biometrics security", "Vertical forests", "Food waste reduction", "Telecommuting trends", "Intermittent fasting", "Crowdfunding platforms", "Augmented Reality (AR) applications", "Impact of streaming services on cinema", "Sustainable tourism", "Plant-based meat alternatives", "Data privacy concerns", "Circular economy", "Emotional intelligence in leadership", "Blockchain technology beyond crypto", "EdTech evolution", "Tiny house movement", "Green hydrogen energy", "Social entrepreneurship", "Wearable health technology", "Podcast popularity growth", "Nostalgia marketing", "Urban farming", "Digital detox", "Remote work challenges", "Personal branding", "Subscription box services", "Voice search optimization", "Gamification in education", "Impact of 5G technology", "Biophilic design", "Influencer authenticity", "Cancel culture", "Virtual reality in training", "Sustainable packaging", "Peer-to-peer lending", "Smart home devices", "E-learning trends", "Mental health awareness", "Diversity and inclusion in the workplace", "Gig economy workers’ rights", "Space exploration privatization", "Carbon footprint tracking apps", "Digital art and NFTs", "Telepresence robots", "Biohacking", "Regenerative agriculture", "Social media algorithms", "Cybersecurity in loT devices", "Ethical consumerism", "Impact of automation on jobs", "Greenwashing", "Digital literacy", "Personalized nutrition", "Virtual events", "Robotic process automation", "Clean meat technology", "Micro-influencers", "Smart contracts", "Cloud computing security", "Social commerce", "Digital wallets", "Telehealth adoption", "Bioplastics", "Augmented analytics", "Chatbots in customer service", "Edge computing", "Drone delivery services", "Facial recognition technology concerns", "Sustainable fashion", "Digital twins", "Quantum cryptography", "Neuromarketing", "Voice assistants", "Smart grids", "Haptic technology", "Immersive technology in education", "Predictive analytics in healthcare", "Robotic surgery", "Space mining", "Synthetic biology", "Wearable payment devices", "Zero waste lifestyle", "Circular fashion", "Digital identity", "Green building materials", "Hyperloop technology", "Internet of Behavior (IoB)", "Nano-technology in medicine", "Regenerative medicine", "Smart agriculture", "Social trading", "Virtual fitting rooms", "Wireless power transfer", "AI in drug discovery", "Biometric payment cards", "Carbon offsetting", "Digital scents", "Exoskeletons for rehabilitation", "Green cloud computing", "Holographic displays", "Intelligent transportation systems", "Lab-grown diamonds", "Micro-mobility solutions", "Neuroprosthetics", "Ocean cleanup technologies", "Personalized medicine", "Quantum sensors", "Smart fabrics", "Space tourism regulation", "Synthetic food", "Telepathy technology", "Underwater internet", "Vertical take-off and landing (VTOL) aircraft", "Wireless brain-computer interfaces", "Zero-carbon cities", "AI-powered creative writing", "Bio-batteries", "Carbon-negative concrete", "Digital immortality", "Energy harvesting clothing", "Floating cities", "Green steel production", "Human augmentation", "Insect-based food", "Living building materials", "Mind-uploading", "Nanobots in bloodstream", "Ocean thermal energy conversion", "Personalized education algorithms", "Quantum internet", "Reversible aging", "Smart contact lenses", "Space-based solar power", "Synthetic organs", "Teleportation research", "Universal language translator", "Vertical ocean farming", "Wireless electricity", "Xenotransplantation", "AI-generated art", "Bio-luminescent lighting", "Carbon-neutral aviation fuel", "Digital watermarking", "Energy-storing bricks", "Flying cars", "Green ammonia fuel", "Human-centric lighting", "In-vitro meat production", "Li-Fi technology", "Molecular manufacturing", "Neural lace", "Organ-on-a-chip", "Personalized perfumes", "Quantum computing in finance", "Robot companions for elderly", "Smart dust", "Space elevators", "Synthetic DNA data storage", "Terahertz imaging", "Under-display cameras", "Virtual influencers", "Wireless charging roads", "X-ray vision technology", "AI-driven drug repurposing", "Bio-printed organs", "Carbon-sequestering algae", "Digital olfactory technology", "Energy-generating sidewalks", "Foldable displays", "Green hydrogen for heating", "Human-animal chimeras", "Interactive holograms", "Liquid biopsy", "Moon colonization", "Neural dust", "Organ printing", "Personalized probiotics", "Quantum radar", "Robotic bees", "Smart mirrors", "Space habitats", "Synthetic fuel", "Thought-controlled devices", "Underground farming", "Virtual reality therapy", "Wireless health monitoring", "Xenobots", "AI-optimized supply chains", "Bio-inspired robotics", "Carbon-eating bacteria", "Digital twin cities", "Energy-efficient chips", "Flexible electronics", "Green mining", "Human-robot collaboration", "Internet of Eyes", "Liquid air energy storage", "Mars terraforming", "Neuro-symbolic AI", "Origami robots", "Personalized learning platforms", "Quantum supremacy", "Robotic exoskeletons for industry", "Smart packaging", "Space debris removal", "Synthetic genomes", "Transparent solar panels", "Underwater drones", "Virtual try-on technology", "Wireless neural implants", "X-ray astronomy", "AI-powered cybersecurity", "Bio-hybrid robots", "Carbon-capturing concrete", "Digital therapeutics", "Energy-harvesting windows", "4D printing", "Green crypto mining", "Humanoid robots", "Internet of Senses", "Liquid metal batteries", "Metaverse development", "Neuromorphic computing", "Ocean energy harvesting", "Personalized soundscapes", "Quantum teleportation", "Robotic kitchen assistants", "Smart skin", "Space manufacturing", "Synthetic leather", "Transparent wood", "Underwater habitats", "Virtual reality tourism", "Wireless optical communication", "X-ray lithography"
+                ]
+            },
+            {
+                year: "2018-1",
+                topics: [
+                    "Gender studies and social relations", "Nanotechnology in medicine", "Atmospheric protection function", "Architectural analysis", "Childcare definition", "Creativity and relaxation", "Carbon dioxide and global warming", "Antihistamine usage", "Early human stone tools", "Dramatic portrayal of conflict", "Obesity and disordered eating research", "Definition of folklore", "Fossil fuels and greenhouse gases", "Hagia Sophia and earthquake resistance", "Statistical deviation and error", "Internet redundancy planning", "Climate change mitigation strategies", "Environmental influence on eating habits", "Meteorology and weather prediction", "Forensic investigation procedures", "Alchemy and modern chemistry", "Prehistoric footwear", "Genetics of aggression", "Writing and revision process", "Bird nesting behaviors", "Essential amino acids", "Trans fat health risks", "Thomas Edison's career", "Media literacy education", "Agrarian society relationships", "Happiness and physical health connection", "Creative problem solving", "Albert Einstein and relativity", "Apprenticeship systems comparison", "Pharmaceuticals in tap water", "Texas horned lizard defenses", "Great white shark behavior and myths", "History of the Hansel and Gretel fairy tale", "Solar Impulse 2 and solar aviation", "Healthy school lunch initiatives", "Princess Diana and Andrew Morton", "Geological drilling in the South China Sea", "Little devil frog characteristics", "Orchestra instrument arrangement", "John Locke's political theory", "The Lady of Brassempouy carving", "Subliminal advertising perception", "French Revolution's impact on fashion", "Causes of addiction", "Psychology of collecting", "History of fossil interpretation", "East Asian economic growth", "World War II devastation", "Neuro-imaging and brain privacy", "Dandelion seed dispersal mechanics", "Olfactory receptor mechanisms", "World Health Organization (WHO) history"
+                ]
+            },
+            {
+                year: "2018-2",
+                topics: [
+                    "Smoking cessation and weight gain", "Accounting department functions", "Myth of Atlantis", "Big Bang theory", "Nutrition and mental health", "Sense of control (Psychology)", "Atmospheric circulation", "Science vs. humanity's challenges", "Rising sea levels (Solomon Islands)", "Media effects on children", "Human microbiome", "Raw vs. pasteurised milk cheese", "History of the symbol zero", "Caffeine metabolism", "Hunting for medicine and jewelry", "Invention of the modern torpedo", "Mental grammar vs. grammar books", "Electric vehicle battery materials (Lithium & Cobalt)", "Genetic anti-ageing techniques", "Bodybuilding and body image", "Coughing and virus transmission", "Mental disorders in older adults", "Global biodiversity loss", "Weather and agriculture", "European colonisation of Africa", "Ancient Roman clothing", "Balkan food culture", "History of rockets (Sung dynasty)", "Definition of intelligence", "Treaty of Versailles and WWII", "Urban threats to Egyptian archaeology", "Macro photography techniques", "Cultural perception of disease", "Academic failure prevention", "Video games and brain function", "Clean Power Plan and crop yields", "Fasting, Ghrelin, and neurogenesis", "Psychology of first impressions", "Piri Reis map accuracy", "Organ donation awareness", "E-therapy (Online counselling)", "Polyglots and language mastery", "Forgiveness in marriage", "Procrastination and motivation", "Patient right to refuse treatment", "Video games and skill training", "Air pollution monitoring (Breathe Project)", "Job stress research", "Western schooling vs. Indigenous knowledge", "Parenting and adolescent autonomy", "Medieval Islamic science", "Teaching orientations (Knowledge vs. Learning)", "History of time measurement", "Agriculture and the rise of civilisation", "Ecological importance of insects", "Television vs. Cinema", "Martin Luther King Jr. biography"
+                ]
+            },
+            {
+                year: "2017-1",
+                topics: [
+                    "Demographic ageing", "Library classification systems", "Health staff safety precautions", "IQ tests and social bias", "Parenting styles and empathy", "World War II and colonial empires", "Cooperative breeding in monkeys", "MRI safety with implants", "Steam engine applications", "Agricultural communities in North America", "Water scarcity", "Alphabetic writing systems", "History of gold mining", "Wheat allergy and autoimmune disorders", "Venice's aquatic environment", "Llareta plant (Atacama Desert)", "Mars and Venus exploration", "Energy saving choices", "Digital data preservation", "Jet boat invention", "Bone health and nutrition", "Storytelling techniques", "Television and readership levels", "Child labour in 19th-century factories", "Bird locomotion", "Mental well-being awareness", "West African warfare and horses", "Brain states (Waking vs. Unconscious)", "Melbourne as a cultural capital", "Teaching method selection", "Shark population decline", "Extinction of species", "Airbag invention history", "Chimpanzee language and accents", "History of fire extinguishers", "Young blood transfusion and memory", "North Pole exploration disputes", "Formula E racing", "Antibiotic resistance mechanisms", "Indoor gardening techniques", "Psychology of nostalgia", "Inequality vs. Disparity semantics", "Exercise and endorphins", "Chameleon thermoregulation", "Roman Empire expansion", "English as a global language", "Prejudice and social assumptions", "Friendship and betrayal", "History of the 35mm camera", "Reading skills and academic failure", "NASA Earth observation missions", "Renaissance art in Italy", "Neuroscience of music rhythm", "European urbanization trends", "History of metal usage"
+                ]
+            },
+            {
+                year: "2017-2",
+                topics: [
+                    "Asian American educational achievements", "Agricultural fertilizers and pesticides", "Adolescent brain development", "ADHD in school settings", "Gender roles in parenting", "Christopher Columbus and navigation", "Fossils as animal remains", "Technological advancements in WWI", "Nutritional value of tomatoes", "Benefits of fire for early humans", "Anschluss (Germany-Austria union)", "Home-grown vs. grocery store produce", "Gender-neutral pronouns", "Domestication of cats", "Physical and occupational differences between men and women", "19th-century intelligence debate", "Rise of 1960s pop culture (The Beatles)", "Architecture vs. other arts", "Bilingual education", "Shang dynasty and Chinese culture", "Black holes", "History of writing materials (Parchment)", "Geology as a field", "Preventing academic failure", "Digital traces on social media", "Early understanding of chemistry", "Anorexia nervosa", "World Space Week", "New Zealand's biodiversity", "Pierre de Coubertin and the Olympics", "Tea in Japanese culture", "Polar bears and climate change", "Newton's law of universal gravitation", "Nomadic vs. settled life factors", "NIR spectrometers vs. Internet search", "Drug development and clinical trials", "Biography of Socrates", "Influences on body image perception", "History of Botany", "Egyptian kings in battle", "Memory therapy for fear", "Science communication through comedy", "Surgical checklists", "Causes of nail-biting", "Nature vs. nurture in intelligence", "Overnutrition vs. malnutrition statistics", "Heart disease prevention in women", "Flowers using electric fields", "Shark reputation and ecology", "Origins of St. Valentine's Day", "Restricting children's TV access", "Tropical rainforests and deforestation", "Photography and national parks", "Group decision-making", "Storms on Lake Erie", "Impression formation bias", "Senile dementia and Alzheimer's"
+                ]
+            },
+            {
+                year: "2016-1",
+                topics: [
+                    "Neural mechanisms of intelligence", "Marine life data collection", "Space Shuttle missions", "Agriculture and environmental transformation", "Second language learning challenges", "Internet information for consumers", "Hydroelectric projects (James Bay)", "Microbes and visibility", "Solar system discoveries", "Sustainable technologies cost", "Tsunami vs. normal waves", "Principles of a good diet", "Henna application and symbolism", "Genetically modified foods safety", "History of agricultural methods", "Environmental resource usage", "Vitamins and minerals in diet", "Parabens in cosmetics", "King Tutankhamun's tomb", "NASA's Kepler space telescope", "Aircraft technology evolution", "Tourism investment in Saudi Arabia", "Drug development targets", "Cognitive interview techniques", "Human origins (Out of Africa theory)", "Definition of algorithms (Euclid)", "Thermoregulation in reptiles vs. mammals", "Power dynamics in relationships", "Perception of colour and light", "History of the Penny Black stamp", "Noise exposure and heart attack risk", "Archaeology of Buddha's birthplace", "Floods in Central Europe", "Telegraph influence on diplomacy", "The Red Lady of El Mirón and the Paleo diet", "Effect of hunger on shopping behaviour", "Physics of stirring hot liquids", "Gender differences in body temperature", "Sleep patterns and stress", "Medication and mood changes", "Fingerprint characteristics and aging", "UN report on climate change", "Purpose of theatre", "Biology of the Rafflesia flower", "Communication by thought alone", "Precision medication for depression", "Ethnic identity and speech styles", "Father-son relationships (Abraham Lincoln)", "Life in the universe", "Decision-making theories", "Plant consciousness debate", "Samurai history", "Bat hibernation and caves", "3D printing technology"
+                ]
+            },
+            {
+                year: "2016-2",
+                topics: [
+                    "Dinosaur metabolism", "Cocoa prices and bitter chocolate", "Evolutionary ability to detect fat", "Space Shuttle program", "Advertising and consumer behaviour", "Immanuel Kant's philosophy", "Internet and product development", "Breast cancer statistics", "Mosquito attraction to sweat", "Renewable energy costs", "Standard Mail Transfer Protocol (SMTP)", "Leonardo da Vinci's designs", "Industrial Revolution (UK and USA)", "Reading skills and memory retention", "Sea level rise projections", "Urbanization and infrastructure", "Psychology of cheering up", "Antarctica territorial claims", "Social acceptability of lying", "Smartphone definition", "History of railroads", "Paleolithic hunter-gatherers", "Business selling decisions", "Thailand's economic recovery", "James Hansen and fossil fuels", "Human microbiome", "Sleep disorders and night shifts", "Albert Einstein and the nature of light", "Physics of wind", "Samuel Morse and the telegraph", "Definition of genius (Einstein vs. Newton)", "State intervention in education", "Australia vs. US drought", "Greenland's melting glaciers", "Foldscope (Paper microscope)", "Brain donation for research", "Definition of accounting", "Psychology of betting", "Leisure time of the wealthy", "Genetics of musical talent", "Age of criminal responsibility", "Water shortage and pollution", "Obesity and smoking deaths", "Hypnotherapy vs. Placebo", "Aeroecology", "Motivation and self-confidence", "Wolf therapy", "Mate selection preferences", "Brain mechanisms and PTSD", "Cuttlefish camouflage", "Artificial heart technology", "History of sugar cane and slavery", "House plants care"
+                ]
+            },
+            {
+                year: "2015-1",
+                topics: [
+                    "Information systems and business value", "Inclusive education for special needs children", "Herbal treatment efficacy", "World population growth history", "Nuclear power in the UK", "Architecture and social status", "David Lean's filmmaking", "Technology in architecture", "Roman Stoicism", "Mustafa Kemal Atatürk and the Ottoman Empire", "Regenerative medicine", "Digital vs. conventional marketing", "Digestive system functions", "Role of fire in civilization", "Centralization in Japan", "Prejudice and parenting", "Brain lateralization (Right vs. Left brain)", "European Union challenges and expansion", "Medicinal history of chocolate", "Driving in Morocco", "Reason and morality", "Malaria threat", "Satellite monitoring of pollution", "Aristophanes' plays", "Objectivity in science vs. subjectivity in arts", "Documentary filmmaking and reality", "Environment in world politics", "Bacteria and the life cycle", "Personality tests and career success", "Ancient Egyptian astronomy", "Transportation links and business success", "Orchid cultivation and history", "History and uses of kites", "Robotic keyhole surgery", "Intellectual property rights in emerging economies", "Cloning (Dolly the sheep)", "Literary genres", "Earth-like planets", "Creative writing courses", "Media consumption habits", "Polite expressions and euphemisms", "Forming first impressions", "Environmental preservation and survival", "History of technological innovations", "Urban vs. rural population trends", "Earthquake prediction systems", "Nervous system functions", "Einstein's theory of relativity", "Discovery of quasicrystals", "History of the welfare state in Britain", "Evolution of Superman", "Children's fears and phobias", "Longevity and body mass", "Maglev train technology"
+                ]
+            },
+            {
+                year: "2015-2",
+                topics: [
+                    "Global military expenditure", "Measuring wind speed (Beaufort Scale)", "Contagious disease reduction", "Nuclear power resurgence", "Invention of the telescope", "Blood type and mental disorders", "Coffee production in Costa Rica", "Evolution of human language", "Human presence on Mars", "Corporate social responsibility", "Personality psychology consistency", "Cell tower placement economics", "Early cinema audience reactions", "Stress and disease relationship", "Purpose of scientific research", "Waste recycling", "Aircraft design and biomimicry", "Child language acquisition research", "Gender equality in agriculture", "Earthshine and astronomy", "Workplace safety and time pressure", "Source of morality", "Paleontology and Earth's history", "Marketing and political philosophies", "Function of sleep", "Structure of the Milky Way", "Monetary incentives", "Savanna vegetation", "Leonardo da Vinci's political context", "Violence prevention strategies", "History of science", "Financial crisis impact on health budgets", "Psychology of self-acceptance", "Physiological function of yawning", "Consumer psychology and social status", "Palm oil industry environmental impact", "Japanese scientific whaling controversy", "Types of vegetarianism", "Ancient Egyptian Old Kingdom", "Gestures and speech production", "Tourism in Russia", "Parental attachment changes", "Multisensory marketing", "Child development in extended families", "Hagia Sophia earthquake resistance", "Artistic status of drawings", "European Union vs. Nation States authority", "Sea transportation efficiency", "Piaget's theory of cognitive development", "Automation and robotics", "History of electricity distribution", "Discovery of quasicrystals", "Conservation priorities for species", "Social support and health outcomes", "Women in STEM fields", "Foods named after historical figures", "Sun exposure and eye health"
+                ]
+            },
+            {
+                year: "2014-1",
+                topics: [
+                    "Alzheimer's disease characteristics", "Video-gaming industry growth", "Sebastião Salgado's career", "Personality revealed by e-mail", "Altruism and helping others", "National Book Foundation awards", "History of Crete", "Alcohol consumption and socio-economic status", "Roles of the state in the modern world", "Calcium and magnesium interaction", "Hotel construction planning", "Brain anatomy beliefs", "Asthma's impact on families", "Unintentional injury locations", "ADHD diagnosis and symptoms", "History of Florida tourism", "Property investment in Turkey", "Flu virus evolution", "Learning local language as a tourist", "Chronic illness management", "Sunlight and health risks/benefits", "Species extinction causes", "Caffeine effects on the nervous system", "Positive aspects of \"bad\" traits", "London tourist attractions", "Media and advertising effects", "Advanced data analysis applications", "Drug dosage and side effects", "Time in Virginia Woolf's works", "Postnatal depression causes", "Public disappointment with science", "Powering medical implants (Radio waves)", "History of environmental protection", "Africa's youth and demographic dividend", "Gandhi's political philosophy", "Fingernail stem cells and regeneration", "Job interview interaction", "Insecticides and bird populations", "Work-life balance and technology", "Cognitive benefits of technology", "Autism across cultures", "Age and stress management", "Sleep and PTSD", "Government spending in recession", "Bird migration vs human athletics", "Dream interpretation theories", "Cultural gender expectations", "Jargon and slang etymology", "Bees and aging brain", "History of Bowling", "Cloning process", "History of San Francisco", "Evolution of state firms", "Utility of social psychology"
+                ]
+            },
+            {
+                year: "2014-2",
+                topics: [
+                    "Natural power sources (Water & Wind)", "Information technology in business", "Maps and navigation", "Vitamin D production", "Raphael's art works", "Stroke causes", "Siege of Rhodes Island", "Airport X-ray scanners", "Visual illusions and neurology", "Post-Soviet economic deals", "Child physical vs. brain development", "Organizational performance pressure", "Ancient Egyptian hieroglyphics", "Acupuncture efficacy", "Geopolitics of the Bosphorus", "Ant colony social structure", "Good vs. Effective teaching", "Internet usage and social relationships", "Genetics vs. environment in morality", "Machine learning and big data", "Maternal employment and child care", "Asian economic dynamics (Japan vs. China)", "Psychology of spending on others", "Parenting styles", "Nutrition and energy", "Parasitic biology", "Cultural heritage appreciation", "Textbooks in education", "Herbal medicine usage", "Cataracts and vision loss", "Mobile phones and cancer risk", "Life expectancy and medical care", "Nutritional value of boiled vegetables", "Rana Plaza collapse", "Personality traits and life satisfaction", "Roman bathing culture", "Experiential vs. material purchases", "Polygraph (Lie detector) reliability", "Artistic creativity and career choices", "Depression and rural living", "Language learning choices", "Astronomy and the scale of the universe", "Future of libraries", "Domestic vs. street violence", "Sleep and PTSD", "Language and identity", "Animal colour vision comparison", "Global warming and international consensus", "History of microscopes", "River valley civilizations", "Technological progress in travel", "Evolution of athletic performance", "Social psychology of accents", "Memory storage mechanisms", "Demographics of computer gamers", "Household dust composition"
+                ]
+            },
+            {
+                year: "2013-1",
+                topics: [
+                    "UNICEF's commitment to education access", "Sustainable logging of forest ecosystems", "Safety testing of medicines and vaccines", "Sanitized surroundings and childhood allergies", "Oral tradition in non-literate societies", "Mapping tropical weather changes", "Elementary particle physics", "Treaty of Versailles penalties", "Organizational recruitment methods", "China's trade and regional development", "Antarctic glacier collapse and sea levels", "Dangers of lead in consumer products", "Preservation of animals in amber", "Greenhouse gas policies", "Environmental impact of fish-farming", "India's power supply challenges", "Urbanization and rural-to-urban migration", "Antarctic Treaty and territorial claims", "History of early water vessels", "Muscle function and nutrition", "Tourism and economy in the Middle East", "Social and economic aspects of home ownership", "Digestive system and nutrient absorption", "Oral tradition in Indian culture", "Behavior modification strategies", "Internet security and passwords", "Scientific value of bird nests", "Personal data privacy violations", "Psychology of childhood fears", "Origins and identity of Jazz music", "Definition of patriarchy", "Changes in beliefs about children's play", "History of olive trees in Anatolia", "EU energy consumption and import dependence", "Ideological role of history textbooks", "Antibiotic resistance in livestock farming", "Marshall Plan and Morgenthau Plan", "Resource scarcity and economic systems", "Placebo effect in athletic performance", "Tom Jenkinson's musical career", "Environmental impact of barbecues vs gas cooking", "Child social adaptation vs academic focus", "The bystander effect in emergencies", "Factors affecting the aging process", "Scientific perspectives on the environment", "Bluefin tuna extinction risk", "Characteristics of Huntington's disease", "Health hazards of climate change", "Methods of measuring happiness", "Digitization in manufacturing", "Infant learning and memory capabilities", "Assistive technology for Stephen Hawking", "Culinary use of herbs", "Relationship between smell and memory", "Cacao farming and economy", "Food preservation methods (Drying)", "Maritime management in the European Union"
+                ]
+            },
+            {
+                year: "2013-2",
+                topics: [
+                    "Parenting and patience", "Paracetamol discovery and mystery", "Left and right-handedness theories", "Judging people by footwear", "English as an international language", "International trade and economic development", "Mapping Antarctic ice", "Cognitive development in early childhood", "Fukushima Nuclear Plant disaster", "Emotional memories and attitude", "Locations in war films", "Standardization of skills in workplace", "Dolphin sleep patterns", "Universe expansion and Nobel Prize", "Nutritional value of cheese", "Crimes of the rich vs poor", "Fast food and \"temporal discounting\"", "Schizophrenia and Autism diagnosis", "Penguin fossils", "Greenhouse gas emissions and temperature trends", "Healthy diet and weight loss results", "Origins of language", "Life expectancy and death rates", "Appreciation of music and art", "Sleep patterns and health", "Government and business media", "Changing responsibilities in companies", "Paul Fisher and the ballpoint pen", "New Zealand cow producing non-fat milk", "First census in Istanbul (1455)", "Basil Bernstein (Language education)", "Make-up artists in theatre", "Professional assistance for stress and pain", "Globalization and culture", "Event planning challenges", "Bertrand Russell's \"In Praise of Idleness\"", "Attention Deficit Hyperactivity Disorder (ADHD)", "First impressions in job interviews", "Young people's future vision", "Global warming skepticism", "Health psychology goals", "Bystander effect in emergencies", "Hospital gardens and children's treatment", "Tourism and environment alliance", "Smartphone screen fragility", "Haydn (Composer)", "Coffee vs Petroleum trading", "Campylobacter food poisoning", "Long-term unemployment", "Identity and body style", "Speech styles and context", "Regional accents and social identity", "Allergies", "Air travel and environmental cost", "History of bicycles", "Taste perception and psychology"
+                ]
+            }
+        ];
+
+        // --- Categories Logic ---
+        function getCategoryStyle(topic) {
+            const t = topic.toLowerCase();
+            if (t.includes('health') || t.includes('disease') || t.includes('medicine') || t.includes('cancer') || t.includes('virus') || t.includes('diet') || t.includes('brain') || t.includes('psychology')) 
+                return { name: "Health & Sci", color: "bg-red-50 text-red-700 border-red-100", icon: "❤️" };
+            if (t.includes('environment') || t.includes('climate') || t.includes('animal') || t.includes('nature') || t.includes('energy') || t.includes('warming')) 
+                return { name: "Nature & Env", color: "bg-emerald-50 text-emerald-700 border-emerald-100", icon: "🌿" };
+            if (t.includes('history') || t.includes('ancient') || t.includes('war') || t.includes('century') || t.includes('empire') || t.includes('civilization')) 
+                return { name: "History", color: "bg-amber-50 text-amber-700 border-amber-100", icon: "🏛️" };
+            if (t.includes('tech') || t.includes('digital') || t.includes('computer') || t.includes('robot') || t.includes('space') || t.includes('science') || t.includes('internet')) 
+                return { name: "Tech & Future", color: "bg-blue-50 text-blue-700 border-blue-100", icon: "🚀" };
+            if (t.includes('business') || t.includes('economy') || t.includes('trade') || t.includes('market') || t.includes('money') || t.includes('work')) 
+                return { name: "Biz & Econ", color: "bg-slate-100 text-slate-700 border-slate-200", icon: "💼" };
+            return { name: "Social / Gen", color: "bg-indigo-50 text-indigo-700 border-indigo-100", icon: "📚" };
+        }
+
+        // --- Application State ---
+        let flatTopics = [];
+        let isSpinning = false;
+
+        // --- Initialization ---
+        function init() {
+            // Flatten Data
+            RAW_DATA.forEach(group => {
+                group.topics.forEach(topic => {
+                    flatTopics.push({
+                        text: topic,
+                        year: group.year,
+                        ...getCategoryStyle(topic)
+                    });
+                });
+            });
+
+            // Populate Year Filter
+            const yearSelect = document.getElementById('year-filter');
+            const years = [...new Set(RAW_DATA.map(d => d.year))];
+            years.forEach(y => {
+                const opt = document.createElement('option');
+                opt.value = y;
+                opt.textContent = y;
+                yearSelect.appendChild(opt);
+            });
+
+            // Update Count
+            document.getElementById('topic-count-badge').textContent = `${flatTopics.length} Topics`;
+
+            // Initial Render
+            renderGrid();
+        }
+
+        // --- Render Functions ---
+        function createCardHTML(topic) {
+            return `
+                <div class="bg-white rounded-xl p-5 border border-slate-100 hover:shadow-md transition-shadow animate-pop flex flex-col justify-between h-full group">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold px-2 py-1 rounded-md ${topic.color} border">
+                                ${topic.icon} ${topic.name}
+                            </span>
+                            <span class="text-xs text-slate-400 font-mono">${topic.year}</span>
+                        </div>
+                        <h3 class="font-semibold text-slate-800 leading-snug group-hover:text-indigo-600 transition-colors">
+                            ${topic.text}
+                        </h3>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('grid-container');
+            const emptyState = document.getElementById('empty-state');
+            const searchTerm = document.getElementById('search-input').value.toLowerCase();
+            const yearFilter = document.getElementById('year-filter').value;
+
+            const filtered = flatTopics.filter(t => {
+                const matchesSearch = t.text.toLowerCase().includes(searchTerm);
+                const matchesYear = yearFilter === "All" || t.year === yearFilter;
+                return matchesSearch && matchesYear;
+            });
+
+            grid.innerHTML = filtered.map(createCardHTML).join('');
+            
+            if(filtered.length === 0) {
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+            } else {
+                grid.classList.remove('hidden');
+                emptyState.classList.add('hidden');
+            }
+        }
+
+        // --- Action Logic ---
+        function getRandomTopic() {
+            if(isSpinning) return;
+            isSpinning = true;
+            
+            const btn = document.getElementById('spin-btn');
+            const icon = document.getElementById('spin-icon');
+            const card = document.getElementById('hero-card');
+            const title = document.getElementById('hero-title');
+            const copyBtn = document.getElementById('copy-btn');
+            
+            // UI State: Spinning
+            icon.classList.add('spinning');
+            btn.classList.add('opacity-75');
+            copyBtn.classList.add('hidden');
+            
+            let counter = 0;
+            const max = 20;
+            
+            const interval = setInterval(() => {
+                const random = flatTopics[Math.floor(Math.random() * flatTopics.length)];
+                
+                // Flash random topics
+                card.innerHTML = `
+                    <div class="text-center transform scale-95 opacity-50">
+                        <span class="text-2xl">${random.icon}</span>
+                        <h4 class="text-xl font-bold text-white truncate">${random.text}</h4>
+                    </div>
+                `;
+                
+                counter++;
+                if(counter >= max) {
+                    clearInterval(interval);
+                    finalizeSpin(random);
+                }
+            }, 80);
+        }
+
+        function finalizeSpin(topic) {
+            const icon = document.getElementById('spin-icon');
+            const btn = document.getElementById('spin-btn');
+            const card = document.getElementById('hero-card');
+            const copyBtn = document.getElementById('copy-btn');
+            
+            isSpinning = false;
+            icon.classList.remove('spinning');
+            btn.classList.remove('opacity-75');
+            
+            // Show Winner
+            card.innerHTML = `
+                <div class="flex flex-col items-center animate-pop">
+                    <div class="bg-white p-3 rounded-full mb-4 shadow-lg">
+                        <span class="text-3xl">${topic.icon}</span>
+                    </div>
+                    <h4 class="text-xl md:text-3xl font-bold text-white text-center leading-tight mb-2">
+                        ${topic.text}
+                    </h4>
+                    <div class="flex gap-2 mt-2">
+                        <span class="px-3 py-1 bg-white/20 rounded-full text-xs font-medium text-white backdrop-blur-sm border border-white/20">
+                            ${topic.year}
+                        </span>
+                        <span class="px-3 py-1 bg-white/20 rounded-full text-xs font-medium text-white backdrop-blur-sm border border-white/20">
+                            ${topic.name}
+                        </span>
+                    </div>
+                </div>
+            `;
+            
+            // Enable Copy
+            copyBtn.classList.remove('hidden');
+            copyBtn.onclick = () => {
+                navigator.clipboard.writeText(`YDS Speaking Topic: ${topic.text}`);
+                copyBtn.innerHTML = `<span>✅ Copied!</span>`;
+                setTimeout(() => {
+                    copyBtn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg> Copy Topic`;
+                }, 2000);
+            };
+        }
+
+        // --- Event Listeners ---
+        document.addEventListener('DOMContentLoaded', init);
+        document.getElementById('spin-btn').addEventListener('click', getRandomTopic);
+        document.getElementById('search-input').addEventListener('input', renderGrid);
+        document.getElementById('year-filter').addEventListener('change', renderGrid);
+
+    </script>
+</body>
+</html>
